@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Age of Web (3D RTS)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body oncontextmenu="return false;">
+
+<div id="top-bar">
+  <div id="res">Fa: 150 | Arany: 100 | Népesség: 3/10 | Középkor</div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <button id="btn-idle" style="padding:4px 8px; font-size:12px; background:#ff9800;" onclick="selectIdleWorkers()">💤 Tétlen: 3</button>
+    <button id="btn-music" style="padding:4px 8px; font-size:12px; background:#90caf9;" onclick="toggleMusic()">🎵 Zene: BE</button>
+    <div id="wave">Következő támadás: 45s</div>
+  </div>
+</div>
+
+<!-- Építés elhelyezés jelző -->
+<div id="build-hint" style="display:none; position:fixed; top:50px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.85); color:#ffeb3b; padding:8px 16px; border-radius:6px; border:1px solid #ffeb3b; z-index:15; font-weight:bold;">
+  Kattints a térképre az épület lerakásához! (Jobb klikk: Mégse)
+</div>
+
+<!-- Alakzatválasztó + Forgató gombok -->
+<div id="formation-bar" style="display:none;">
+  <span style="color:#fff; font-size:13px; font-weight:bold; margin-right:3px;">Alakzat:</span>
+  <button id="form-line" class="form-btn active-form" onclick="setFormation('line')">➖ Sor</button>
+  <button id="form-wedge" class="form-btn" onclick="setFormation('wedge')">🔺 Ék</button>
+  <button id="form-square" class="form-btn" onclick="setFormation('square')">⏹️ Négyzet</button>
+  <span style="color:#888; margin:0 2px;">|</span>
+  <button class="form-btn" title="Forgatás balra (Q)" onclick="rotateFormation(-0.4)">↺</button>
+  <button class="form-btn" title="Forgatás jobbra (E)" onclick="rotateFormation(0.4)">↻</button>
+</div>
+
+<div id="bottom-bar">
+  <button id="btn-worker" style="background:#ff9800" onclick="ujMunkas()">Munkás (50Fa)</button>
+  <button id="btn-house" style="background:#a1887f" onclick="epitsHazat()">Ház +5 (60Fa)</button>
+  <button id="btn-depot" style="background:#dce775" onclick="startBuildMode('depot')">Raktár (70Fa)</button>
+  <button id="btn-wall" style="background:#b0bec5" onclick="startBuildMode('wall')">Kőfal (25Fa)</button>
+  <button id="btn-barracks" style="background:#00bcd4" onclick="epitsKaszarnat()">Kaszárnya (100Fa,50Ar)</button>
+  <button id="btn-tower" style="background:#90a4ae" onclick="epitsOrtornyot()">Torony (80Fa,40Ar)</button>
+  <button id="btn-soldier" style="background:#4dd0e1; display:none" onclick="ujEgyseg('katona')">Katona (40Fa,30Ar)</button>
+  <button id="btn-archer" style="background:#8bc34a; display:none" onclick="ujEgyseg('ijasz')">Íjász (50Fa,40Ar)</button>
+  <button id="btn-knight" style="background:#ce93d8; display:none" onclick="ujEgyseg('lovag')">Lovag (80Fa,70Ar)</button>
+  <button id="btn-priest" style="background:#ffffff; display:none" onclick="ujEgyseg('pap')">Pap (60Fa,60Ar)</button>
+  <button id="btn-catapult" style="background:#ff8a65; display:none" onclick="ujEgyseg('katapult')">Katapult (120Fa,100Ar)</button>
+  <button id="btn-upg-atk" style="background:#ff7043" onclick="fejlesztTámadás()">⚔️ Kard Lv1 (90Fa,60Ar)</button>
+  <button id="btn-upg-def" style="background:#78909c; color:#fff" onclick="fejlesztPáncél()">🛡️ Páncél Lv1 (90Fa,60Ar)</button>
+  <button id="btn-age" style="background:#ffd700" onclick="korszakValtas()">Várkor (200Fa,150Ar)</button>
+</div>
+
+<div id="mobile-controls" style="display:none;">
+  <div id="dpad">
+    <button class="pad-btn" style="grid-area: up;" ontouchstart="keys['w']=true" ontouchend="keys['w']=false">▲</button>
+    <button class="pad-btn" style="grid-area: left;" ontouchstart="keys['a']=true" ontouchend="keys['a']=false">◀</button>
+    <button class="pad-btn" style="grid-area: right;" ontouchstart="keys['d']=true" ontouchend="keys['d']=false">▶</button>
+    <button class="pad-btn" style="grid-area: down;" ontouchstart="keys['s']=true" ontouchend="keys['s']=false">▼</button>
+  </div>
+  <div id="zoom-btns">
+    <button class="pad-btn" onclick="zoomCam(-4)">+</button>
+    <button class="pad-btn" onclick="zoomCam(4)">-</button>
+    <button class="pad-btn" style="background:#f44336; color:#fff;" onclick="clearSelection()">✖</button>
+  </div>
+</div>
+
+<canvas id="minimap" width="160" height="160"></canvas>
+<div id="sel-box"></div>
+<div id="end-screen">
+  <div id="end-text"></div>
+  <button style="margin-top:20px; padding:15px 30px; font-size:20px; background:#ffd700;" onclick="location.reload()">🔄 Új meccs indítása</button>
+</div>
+
+<div id="menu">
+  <h1>AGE OF WEB</h1>
+  <p>1. Válassz vezérlést:</p>
+  <div style="display:flex; gap:10px;">
+    <button id="ctrl-pc" class="ctrl-btn active-ctrl" onclick="setControl('pc')">💻 Billentyűzet + Egér</button>
+    <button id="ctrl-mobile" class="ctrl-btn" onclick="setControl('mobile')">📱 Telefon (Érintős)</button>
+  </div>
+  <p style="margin-top:10px;">2. Válassz nehézségi fokozatot:</p>
+  <button class="menu-btn" style="background:#8bc34a" onclick="startGame('konnyu')">Könnyű (Lassabb hullámok, +Nyersanyag)</button>
+  <button class="menu-btn" style="background:#ff9800" onclick="startGame('kozepes')">Középes (Kiegyensúlyozott kihívás)</button>
+  <button class="menu-btn" style="background:#f44336; color:#fff" onclick="startGame('nehez')">Nehéz (Gyors hullámok, Erős ellenfél)</button>
+</div>
+
+<script>
+  const cdnUrl = "https://" + "cdnjs." + "cloudflare.com" + "/ajax/libs/three.js/r128/three.min.js";
+  document.write('<scr' + 'ipt src="' + cdnUrl + '"></scr' + 'ipt>');
+</script>
+<script src="world.js"></script>
+<script src="ai.js"></script>
+<script src="ui.js"></script>
+<script src="formations.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
