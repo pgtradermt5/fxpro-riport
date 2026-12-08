@@ -140,7 +140,28 @@
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(59, 130, 246, 0.6);
         }
-
+        .extra-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .btn-sub {
+            flex: 1;
+            display: inline-block;
+            padding: 11px;
+            background-color: #0a0e17;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        .btn-sub:hover {
+            border-color: var(--accent-green);
+            transform: translateY(-1px);
+        }
         @media (max-width: 480px) {
             body {
                 padding: 12px;
@@ -149,25 +170,12 @@
                 padding-left: calc(12px + env(safe-area-inset-left));
                 padding-right: calc(12px + env(safe-area-inset-right));
             }
-            .portal-card {
-                padding: 28px 18px;
-            }
-            .logo-area {
-                font-size: 21px;
-            }
-            .info-box {
-                padding: 14px;
-            }
-            .info-row {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 4px;
-                margin-bottom: 14px;
-            }
-            .info-value {
-                text-align: left;
-                width: 100%;
-            }
+            .portal-card { padding: 28px 18px; }
+            .logo-area { font-size: 21px; }
+            .info-box { padding: 14px; }
+            .info-row { flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 14px; }
+            .info-value { text-align: left; width: 100%; }
+            .extra-links { flex-direction: column; }
         }
     </style>
 </head>
@@ -190,7 +198,7 @@
             </div>
             <div class="info-row">
                 <span class="info-label">Index frissítve (Helyi):</span>
-                <span class="info-value">2026-10-22 22:35:35</span>
+                <span class="info-value">2026-12-08 22:51:04</span>
             </div>
             <div class="info-row">
                 <span class="info-label">GitHub Repository:</span>
@@ -200,8 +208,11 @@
             </div>
         </div>
 
-        <!-- 🚀 JAVÍTVA: A hivatkozás most már pontosan a fxpro_teljes_piaci_riport.html fájlra mutat -->
         <a href="fxpro_teljes_piaci_riport.html" class="btn-enter" id="dynamic-btn-text">Belépés a Teljes Piaci Riporthoz</a>
+        <div class="extra-links">
+            <a href="teszt.html" class="btn-sub">🧪 Teszt Oldal</a>
+            <a href="strategy.html" class="btn-sub">⚔️ Age of Web (Strategy)</a>
+        </div>
     </div>
 
     <script>
